@@ -23,6 +23,7 @@ class Triple;
 class PISAMCAsmInfo : public MCAsmInfo {
 public:
   explicit PISAMCAsmInfo(const Triple &TT, const MCTargetOptions &Options);
+  bool shouldOmitSectionDirective(StringRef SectionName) const override;
 };
 } // namespace llvm
 
