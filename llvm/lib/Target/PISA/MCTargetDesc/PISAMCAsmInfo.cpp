@@ -35,8 +35,7 @@ PISAMCAsmInfo::PISAMCAsmInfo(const Triple &TT, const MCTargetOptions &Options)
   InlineAsmEnd = "Inline assembly end";
 
   UseIntegratedAssembler = false;
-}
 
-bool PISAMCAsmInfo::shouldOmitSectionDirective(StringRef SectionName) const {
-  return true;
+  // PISA has a single text section; never emit a .section directive for it.
+  SectionDirectives.insert(".text");
 }

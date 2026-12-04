@@ -252,7 +252,7 @@ Makes programs 10x faster by doing Special New Thing.
 
 * The `tablegen()` CMake function has been renamed to `tablegen_internal()`.
   Projects invoking `llvm-tblgen` should use the new `llvm_tablegen(ofn ...)`
-  in place of `tablegen(LLVM ofn ...)`, and projects invoking
+  in place of `llvm_tablegen(ofn ...)`, and projects invoking
   `mlir-src-sharder` the new `mlir_src_sharder(ofn ...)`.
 
 * The DirectX backend is now an official target and has moved from

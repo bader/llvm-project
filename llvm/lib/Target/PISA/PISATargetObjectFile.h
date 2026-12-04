@@ -27,9 +27,6 @@ class PISATargetObjectFile : public TargetLoweringObjectFile {
 public:
   ~PISATargetObjectFile() override;
 
-  void Initialize(MCContext &Ctx, const TargetMachine &TM) override {
-    TargetLoweringObjectFile::Initialize(Ctx, TM);
-  }
   // All words in a PISA module (excepting the first 5 ones) are a linear
   // sequence of instructions in a specific order. We put all the instructions
   // in the single text section.

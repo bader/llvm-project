@@ -43,7 +43,7 @@ PISARegisterBankInfo::getInstrMapping(const MachineInstr &MI) const {
     const MachineOperand &MO = MI.getOperand(Idx);
 
     if (MO.isReg() && MO.getReg().isValid()) {
-      unsigned Size = getSizeInBits(MO.getReg(), MRI, *TRI);
+      unsigned Size = TRI->getRegSizeInBits(MO.getReg(), MRI);
       OpdsMapping[Idx] = &getValueMapping(0, Size, PISA::RegistersRegBank);
     }
   }

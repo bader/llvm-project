@@ -2,18 +2,18 @@ add_llvm_component_group(PISA)
 
 set(LLVM_TARGET_DEFINITIONS PISA.td)
 
-tablegen(LLVM PISAGenAsmWriter.inc -gen-asm-writer)
-tablegen(LLVM PISAGenGlobalISel.inc -gen-global-isel -warn-on-skipped-patterns -gisel-extended-llt)
-tablegen(LLVM PISAGenInstrInfo.inc -gen-instr-info)
-tablegen(LLVM PISAGenMCCodeEmitter.inc -gen-emitter)
-tablegen(LLVM PISAGenRegisterBank.inc -gen-register-bank)
-tablegen(LLVM PISAGenRegisterInfo.inc -gen-register-info)
-tablegen(LLVM PISAGenSubtargetInfo.inc -gen-subtarget)
-tablegen(LLVM PISAGenSearchableTables.inc -gen-searchable-tables)
+llvm_tablegen(PISAGenAsmWriter.inc -gen-asm-writer)
+llvm_tablegen(PISAGenGlobalISel.inc -gen-global-isel -warn-on-skipped-patterns -gisel-extended-llt)
+llvm_tablegen(PISAGenInstrInfo.inc -gen-instr-info)
+llvm_tablegen(PISAGenMCCodeEmitter.inc -gen-emitter)
+llvm_tablegen(PISAGenRegisterBank.inc -gen-register-bank)
+llvm_tablegen(PISAGenRegisterInfo.inc -gen-register-info)
+llvm_tablegen(PISAGenSubtargetInfo.inc -gen-subtarget)
+llvm_tablegen(PISAGenSearchableTables.inc -gen-searchable-tables)
 
-tablegen(LLVM PISAGenPreLegalizeGICombiner.inc -gen-global-isel-combiner
+llvm_tablegen(PISAGenPreLegalizeGICombiner.inc -gen-global-isel-combiner
               -combiners="PISAPreLegalizerCombiner")
-tablegen(LLVM PISAGenPostLegalizeGICombiner.inc -gen-global-isel-combiner
+llvm_tablegen(PISAGenPostLegalizeGICombiner.inc -gen-global-isel-combiner
               -combiners="PISAPostLegalizerCombiner")
 
 add_public_tablegen_target(PISACommonTableGen)

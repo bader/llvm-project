@@ -93,7 +93,7 @@ PISATargetMachine::PISATargetMachine(const Target &T, const Triple &TT,
                                      std::optional<Reloc::Model> RM,
                                      std::optional<CodeModel::Model> CM,
                                      CodeGenOptLevel OL, bool JIT)
-    : CodeGenTargetMachineImpl(T, TT.computeDataLayout(), TT, CPU, FS, Options,
+    : CodeGenTargetMachineImpl(T, TT, CPU, FS, Options,
                                getEffectiveRelocModel(RM),
                                getEffectiveCodeModel(CM, CodeModel::Small), OL),
       TLOF(std::make_unique<PISATargetObjectFile>()),
@@ -185,8 +185,8 @@ public:
   bool addRegBankSelect() override;
   bool addGlobalInstructionSelect() override;
   FunctionPass *createTargetRegisterAllocator(bool) override { return nullptr; }
-  bool addRegAssignAndRewriteFast() override { return false; }
-  bool addRegAssignAndRewriteOptimized() override { return false; }
+  void addRegAssignAndRewriteFast() override {}
+  void addRegAssignAndRewriteOptimized() override {}
   void addPreRegAlloc() override;
   void addPostRegAlloc() override;
   void addPreEmitPass() override;
@@ -265,7 +265,7 @@ void PISAPassConfig::addPreRegBankSelect() {
 }
 
 bool PISAPassConfig::addRegBankSelect() {
-  addPass(new RegBankSelect());
+  addPass(new RegBankSelectLegacy());
   return false;
 }
 
@@ -277,7 +277,7 @@ bool PISAPassConfig::addGlobalInstructionSelect() {
     addPass(&MachineCSELegacyID);
 
   addPass(createPISAVerifyTypesPass());
-  addPass(new InstructionSelect());
+  addPass(new InstructionSelectLegacy(getOptLevel()));
   addPass(createPISAScopeSelectorPass());
   addPass(createPISACacheHintSelectorPass());
   // G_BUILD_VECTOR will produce IMPLICIT_DEFS that must be removed.
@@ -298,7 +298,8 @@ void PISAPassConfig::addPostRegAlloc() {
   if (getOptLevel() != CodeGenOptLevel::None) {
     addPass(createPISAOptimizeSubregAccess());
     addPass(createPISAOptimizeRedundantCopies());
-    addPass(&DeadMachineInstructionElimID);
+    // DeadMachineInstructionElim requires SSA since #234199 and can no longer
+    // run here, after two-address rewriting.
   }
   addPass(createPISAMarkConvergentNoMerge());
   // The machine block placement pass is able to rearrange blocks in a way that
