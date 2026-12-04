@@ -288,6 +288,7 @@ public:
     case CallingConv::PTX_Kernel:
     case CallingConv::AMDGPU_KERNEL:
     case CallingConv::SPIR_KERNEL:
+    case CallingConv::PISA_KERNEL:
       return true;
     }
   }

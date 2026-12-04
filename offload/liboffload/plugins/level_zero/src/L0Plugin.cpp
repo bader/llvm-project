@@ -184,7 +184,10 @@ Expected<bool> LevelZeroPluginTy::isImageCompatible(StringRef Image) const {
     ImageKind ImageKind = InnerBinary->getImageKind();
     llvm::Triple Triple(InnerBinary->getTriple());
 
-    if (Triple.getArch() != getTripleArch())
+    // PISA images are finalized by the Level Zero driver as well.
+    if (Triple.getArch() != getTripleArch() && !Triple.isPISA())
+      return false;
+    if (Triple.isPISA() && ImageKind != llvm::object::IMG_PISA)
       return false;
 
     if (ImageKind != llvm::object::IMG_SPIRV &&

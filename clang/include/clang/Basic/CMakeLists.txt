@@ -127,6 +127,10 @@ clang_tablegen(BuiltinsNVPTX.inc -gen-clang-builtins
   SOURCE BuiltinsNVPTX.td
   TARGET ClangBuiltinsNVPTX)
 
+clang_tablegen(BuiltinsPISA.inc -gen-clang-builtins
+  SOURCE BuiltinsPISA.td
+  TARGET ClangBuiltinsPISA)
+
 clang_tablegen(BuiltinsRISCV.inc -gen-clang-builtins
   SOURCE BuiltinsRISCV.td
   TARGET ClangBuiltinsRISCV)

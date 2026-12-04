@@ -53,6 +53,68 @@
 
 // Builtin IDs and sizes
 
+#ifdef __PISA__
+// PISA has no SPIR-V built-in variables; implement them with the PISA
+// work-item builtins.
+#define __SPIRV_PISA_XYZ(name, d)                                              \
+  ((d) == 0   ? __builtin_pisa_##name##_x()                                   \
+   : (d) == 1 ? __builtin_pisa_##name##_y()                                   \
+              : __builtin_pisa_##name##_z())
+#define __SPIRV_PISA_DEF static __inline__ __attribute__((always_inline))
+
+__SPIRV_PISA_DEF __size_t __spirv_BuiltInNumWorkgroups(int __d) {
+  return __SPIRV_PISA_XYZ(group_count, __d);
+}
+__SPIRV_PISA_DEF __size_t __spirv_BuiltInWorkgroupSize(int __d) {
+  return __SPIRV_PISA_XYZ(local_size, __d);
+}
+__SPIRV_PISA_DEF __size_t __spirv_BuiltInWorkgroupId(int __d) {
+  return __SPIRV_PISA_XYZ(group_id, __d);
+}
+__SPIRV_PISA_DEF __size_t __spirv_BuiltInLocalInvocationId(int __d) {
+  return __SPIRV_PISA_XYZ(local_id, __d);
+}
+__SPIRV_PISA_DEF __size_t __spirv_BuiltInGlobalSize(int __d) {
+  return __SPIRV_PISA_XYZ(global_size, __d);
+}
+__SPIRV_PISA_DEF __size_t __spirv_BuiltInGlobalOffset(int __d) {
+  return __SPIRV_PISA_XYZ(global_offset, __d);
+}
+__SPIRV_PISA_DEF __size_t __spirv_BuiltInGlobalInvocationId(int __d) {
+  return (__size_t)__SPIRV_PISA_XYZ(group_id, __d) *
+             __SPIRV_PISA_XYZ(enqueued_local_size, __d) +
+         __SPIRV_PISA_XYZ(local_id, __d) + __SPIRV_PISA_XYZ(global_offset, __d);
+}
+__SPIRV_PISA_DEF __uint32_t __spirv_BuiltInSubgroupSize() {
+  return __builtin_pisa_subgroup_size();
+}
+__SPIRV_PISA_DEF __uint32_t __spirv_BuiltInSubgroupMaxSize() {
+  return __builtin_pisa_subgroup_size();
+}
+__SPIRV_PISA_DEF __uint32_t __spirv_BuiltInSubgroupLocalInvocationId() {
+  return __builtin_pisa_lane_id();
+}
+__SPIRV_PISA_DEF __uint32_t __spirv_PISALocalLinearId() {
+  return (__builtin_pisa_local_id_z() * __builtin_pisa_local_size_y() +
+          __builtin_pisa_local_id_y()) *
+             __builtin_pisa_local_size_x() +
+         __builtin_pisa_local_id_x();
+}
+__SPIRV_PISA_DEF __uint32_t __spirv_BuiltInSubgroupId() {
+  return __spirv_PISALocalLinearId() / __builtin_pisa_subgroup_size();
+}
+__SPIRV_PISA_DEF __uint32_t __spirv_BuiltInNumSubgroups() {
+  __uint32_t __n = __builtin_pisa_local_size_x() *
+                   __builtin_pisa_local_size_y() *
+                   __builtin_pisa_local_size_z();
+  __uint32_t __sg = __builtin_pisa_subgroup_size();
+  return (__n + __sg - 1) / __sg;
+}
+
+#undef __SPIRV_PISA_DEF
+#undef __SPIRV_PISA_XYZ
+#else // __PISA__
+
 extern __SPIRV_BUILTIN_ALIAS(__builtin_spirv_num_workgroups) __size_t
     __spirv_BuiltInNumWorkgroups(int);
 extern __SPIRV_BUILTIN_ALIAS(__builtin_spirv_workgroup_size) __size_t
@@ -78,6 +140,7 @@ extern __SPIRV_BUILTIN_ALIAS(__builtin_spirv_subgroup_id) __uint32_t
     __spirv_BuiltInSubgroupId();
 extern __SPIRV_BUILTIN_ALIAS(__builtin_spirv_subgroup_local_invocation_id)
     __uint32_t __spirv_BuiltInSubgroupLocalInvocationId();
+#endif // __PISA__
 
 // OpGenericCastToPtrExplicit
 

@@ -7,9 +7,12 @@
 //===----------------------------------------------------------------------===//
 
 #include <detail/device_image_wrapper.hpp>
+#include <detail/device_binary_structures.hpp>
 
 #include <detail/context_impl.hpp>
 #include <detail/offload/offload_utils.hpp>
+
+#include <llvm/Support/MemoryBuffer.h>
 
 #include <cassert>
 #include <tuple>
@@ -17,13 +20,28 @@
 _LIBSYCL_BEGIN_NAMESPACE_SYCL
 namespace detail {
 
+DeviceImageManager::DeviceImageManager(
+    std::unique_ptr<llvm::object::OffloadBinary> Bin)
+    : MBin(std::move(Bin)), MTargetArch(MBin->getTriple().split('-').first) {
+  if (MTargetArch != DeviceBinaryArchPISA)
+    return;
+  llvm::object::OffloadBinary::OffloadingImage Wrapped{};
+  Wrapped.TheImageKind = MBin->getImageKind();
+  Wrapped.TheOffloadKind = MBin->getOffloadKind();
+  Wrapped.StringData["triple"] = MBin->getTriple();
+  Wrapped.StringData["arch"] = MBin->getArch();
+  Wrapped.Image = llvm::MemoryBuffer::getMemBuffer(
+      MBin->getImage(), /*BufferName=*/"", /*RequiresNullTerminator=*/false);
+  MWrappedImage = llvm::object::OffloadBinary::write(Wrapped);
+}
+
 ProgramWrapper::ProgramWrapper(ContextImpl &Context, ol_device_handle_t Device,
                                const DeviceImageManager &DevImage)
     : MContext(Context) {
   assert(MContext.getOLHandleRef() && "Context handle can't be nullptr");
   assert(Device && "Device handle can't be nullptr");
 
-  llvm::StringRef Image = DevImage.getOffloadBinary().getImage();
+  llvm::StringRef Image = DevImage.getProgramBinary();
   callAndThrow(MContext, olCreateProgram, MContext.getOLHandleRef(), Device,
                Image.data(), Image.size(), &MProgram);
 }

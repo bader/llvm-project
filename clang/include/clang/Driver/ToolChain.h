@@ -919,6 +919,12 @@ public:
         TT.setOS(llvm::Triple::AMDHSA);
       return;
     }
+
+    // Spell out the vendor and OS of a bare "pisa" triple.
+    if (TT.isPISA()) {
+      TT = llvm::Triple(TT.normalize(llvm::Triple::CanonicalForm::THREE_IDENT));
+      return;
+    }
   }
 
   static llvm::Triple normalizeOffloadTriple(llvm::StringRef OrigTT) {

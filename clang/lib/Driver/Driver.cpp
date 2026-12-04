@@ -6228,6 +6228,12 @@ const ToolChain &Driver::getOffloadToolChain(
       TC = std::make_unique<toolchains::AMDGPUToolChain>(*this, Target, Args,
                                                          HostTC.get(), Kind);
       break;
+    case llvm::Triple::pisa:
+      // PISA device code is compiled like SPIR-V, through clang-sycl-linker.
+      if (Kind == Action::OFK_SYCL)
+        TC = std::make_unique<toolchains::SYCLToolChain>(*this, Target, *HostTC,
+                                                         Args);
+      break;
     case llvm::Triple::spir:
     case llvm::Triple::spir64:
     case llvm::Triple::spirv:
@@ -6465,6 +6471,9 @@ const ToolChain &Driver::getToolChain(const ArgList &Args,
         break;
       case llvm::Triple::spirv32:
       case llvm::Triple::spirv64:
+      // PISA device images are linked by clang-sycl-linker (--sycl-link), as
+      // SPIR-V ones are.
+      case llvm::Triple::pisa:
         TC = std::make_unique<toolchains::SPIRVToolChain>(*this, Target, Args);
         break;
       case llvm::Triple::csky:

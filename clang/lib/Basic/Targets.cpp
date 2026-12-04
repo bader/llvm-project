@@ -29,6 +29,7 @@
 #include "Targets/Mips.h"
 #include "Targets/NVPTX.h"
 #include "Targets/OSTargets.h"
+#include "Targets/PISA.h"
 #include "Targets/PPC.h"
 #include "Targets/RISCV.h"
 #include "Targets/SPIR.h"
@@ -438,6 +439,12 @@ std::unique_ptr<TargetInfo> AllocateTarget(const llvm::Triple &Triple,
 
   case llvm::Triple::amdgpu:
     return std::make_unique<AMDGPUTargetInfo>(Triple, Opts);
+
+  case llvm::Triple::pisa:
+    if (os != llvm::Triple::UnknownOS ||
+        Triple.getEnvironment() != llvm::Triple::UnknownEnvironment)
+      return nullptr;
+    return std::make_unique<PISATargetInfo>(Triple, Opts);
 
   case llvm::Triple::riscv32:
     switch (os) {

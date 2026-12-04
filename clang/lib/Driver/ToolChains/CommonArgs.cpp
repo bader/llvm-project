@@ -58,6 +58,7 @@
 #include "llvm/Support/YAMLParser.h"
 #include "llvm/TargetParser/AMDGPUTargetParser.h"
 #include "llvm/TargetParser/Host.h"
+#include "llvm/TargetParser/PISATargetParser.h"
 #include "llvm/TargetParser/PPCTargetParser.h"
 #include <optional>
 
@@ -826,6 +827,15 @@ std::string tools::getCPUName(const Driver &D, const ArgList &Args,
     if (const Arg *A = Args.getLastArg(options::OPT_march_EQ))
       return A->getValue();
     return "";
+
+  case llvm::Triple::pisa:
+    // Only the generic PISA target is supported; an offload architecture such
+    // as "generic" selects the default.
+    for (auto Opt : {options::OPT_mcpu_EQ, options::OPT_march_EQ})
+      if (const Arg *A = Args.getLastArg(Opt))
+        if (llvm::PISA::isValidCPU(A->getValue()))
+          return A->getValue();
+    return llvm::PISA::getDefaultCPUName().str();
 
   case llvm::Triple::ppc:
   case llvm::Triple::ppcle:

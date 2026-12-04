@@ -56,6 +56,7 @@
 #include "llvm/Support/TimeProfiler.h"
 #include "llvm/Support/WithColor.h"
 #include "llvm/Target/TargetMachine.h"
+#include "llvm/TargetParser/PISATargetParser.h"
 #include "llvm/Transforms/Utils/SplitModuleByCategory.h"
 
 #include <mutex>
@@ -638,8 +639,14 @@ static Error runCodeGen(StringRef File, const llvm::Triple &TargetTriple,
   TargetOptions Options;
   std::optional<Reloc::Model> RM;
   std::optional<CodeModel::Model> CM;
+  // PISA device code is JIT-compiled by the driver from PISA assembly for the
+  // generic PISA target.
+  bool IsPISA = TargetTriple.isPISA();
+  std::string CPU;
+  if (IsPISA)
+    CPU = llvm::PISA::stripCPUPrefix(llvm::PISA::getDefaultCPUName()).str();
   std::unique_ptr<TargetMachine> TM(
-      T->createTargetMachine(M->getTargetTriple(), /*CPU=*/"",
+      T->createTargetMachine(M->getTargetTriple(), CPU,
                              /*Features=*/"", Options, RM, CM));
   if (!TM)
     return createStringError("could not allocate target machine");
@@ -658,7 +665,8 @@ static Error runCodeGen(StringRef File, const llvm::Triple &TargetTriple,
   TargetLibraryInfoImpl TLII(M->getTargetTriple());
   CodeGenPasses.add(new TargetLibraryInfoWrapperPass(TLII));
   if (TM->addPassesToEmitFile(CodeGenPasses, *OS, nullptr,
-                              CodeGenFileType::ObjectFile))
+                              IsPISA ? CodeGenFileType::AssemblyFile
+                                     : CodeGenFileType::ObjectFile))
     return createStringError("failed to execute LLVM backend");
   CodeGenPasses.run(*M);
 
@@ -1008,7 +1016,12 @@ static Error runSYCLLink(ArrayRef<std::unique_ptr<MemoryBuffer>> Inputs,
   bool IsAOTCompileNeeded =
       OA.isIntelIGCA() ? Args.hasArg(OPT_code_EQ) : OA.isIntel();
 
-  StringRef OutputFileNameExt = ".spv";
+  bool IsPISA = Result.TargetTriple.isPISA();
+  if (IsPISA && IsAOTCompileNeeded)
+    return createStringError(
+        "ahead-of-time compilation is not supported for PISA targets");
+
+  StringRef OutputFileNameExt = IsPISA ? ".pisa" : ".spv";
 
   // Code generation step.
   StringRef Stem = sys::path::filename(OutputFile).rsplit('.').first;
@@ -1047,7 +1060,8 @@ static Error runSYCLLink(ArrayRef<std::unique_ptr<MemoryBuffer>> Inputs,
       return createFileError(SI.ModuleFilePath, FileOrErr.getError());
 
     OffloadingImage TheImage{};
-    TheImage.TheImageKind = IsAOTCompileNeeded ? IMG_Object : IMG_SPIRV;
+    TheImage.TheImageKind =
+        IsPISA ? IMG_PISA : (IsAOTCompileNeeded ? IMG_Object : IMG_SPIRV);
     TheImage.TheOffloadKind = OFK_SYCL;
     // Normalize to the three-part form so that the recorded string does not
     // depend on how the inputs spelled the target.
