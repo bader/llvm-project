@@ -80,7 +80,7 @@ public:
     switch (Scope) {
     case SyncScope::SingleScope:
     case SyncScope::HIPSingleThread:
-      return "singlethread";
+      return "workitem";
     case SyncScope::OpenCLSubGroup:
     case SyncScope::WavefrontScope:
     case SyncScope::HIPWavefront:
