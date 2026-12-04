@@ -24,29 +24,32 @@
 namespace clang {
 namespace targets {
 
-// PISA address spaces: 0 generic, 1 global, 2 constant, 3 shared (local),
-// 4 private. The default (unqualified) address space is generic, as required
-// by SYCL 2020 (section 5.9.3).
-static constexpr LangASMap PISAAddrSpaceMap = {
-    {LangAS::Default, 0},
-    {LangAS::opencl_global, 1},
-    {LangAS::opencl_local, 3},
-    {LangAS::opencl_constant, 2},
-    {LangAS::opencl_private, 4},
-    {LangAS::opencl_generic, 0},
-    {LangAS::opencl_global_device, 1},
-    {LangAS::opencl_global_host, 1},
-    {LangAS::cuda_device, 1},
-    {LangAS::cuda_constant, 2},
-    {LangAS::cuda_shared, 3},
-    {LangAS::sycl_global, 1},
-    {LangAS::sycl_global_device, 1},
-    {LangAS::sycl_global_host, 1},
-    {LangAS::sycl_local, 3},
-    {LangAS::sycl_private, 4},
-    {LangAS::sycl_generic, 0},
-    {LangAS::sycl_constant, 2},
-};
+// The default (unqualified) address space is generic, as required by SYCL 2020
+// (section 5.9.3).
+static constexpr LangASMap PISAAddrSpaceMap = [] {
+  using AS = llvm::PISAAS::AddressSpace;
+  auto ToTargetAS = [](AS Value) { return static_cast<unsigned>(Value); };
+  return LangASMap{
+      {LangAS::Default, ToTargetAS(AS::GENERIC)},
+      {LangAS::opencl_global, ToTargetAS(AS::GLOBAL)},
+      {LangAS::opencl_local, ToTargetAS(AS::SHARED)},
+      {LangAS::opencl_constant, ToTargetAS(AS::CONSTANT)},
+      {LangAS::opencl_private, ToTargetAS(AS::PRIVATE)},
+      {LangAS::opencl_generic, ToTargetAS(AS::GENERIC)},
+      {LangAS::opencl_global_device, ToTargetAS(AS::GLOBAL)},
+      {LangAS::opencl_global_host, ToTargetAS(AS::GLOBAL)},
+      {LangAS::cuda_device, ToTargetAS(AS::GLOBAL)},
+      {LangAS::cuda_constant, ToTargetAS(AS::CONSTANT)},
+      {LangAS::cuda_shared, ToTargetAS(AS::SHARED)},
+      {LangAS::sycl_global, ToTargetAS(AS::GLOBAL)},
+      {LangAS::sycl_global_device, ToTargetAS(AS::GLOBAL)},
+      {LangAS::sycl_global_host, ToTargetAS(AS::GLOBAL)},
+      {LangAS::sycl_local, ToTargetAS(AS::SHARED)},
+      {LangAS::sycl_private, ToTargetAS(AS::PRIVATE)},
+      {LangAS::sycl_generic, ToTargetAS(AS::GENERIC)},
+      {LangAS::sycl_constant, ToTargetAS(AS::CONSTANT)},
+  };
+}();
 
 class LLVM_LIBRARY_VISIBILITY PISATargetInfo : public TargetInfo {
 public:
