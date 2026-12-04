@@ -69,7 +69,6 @@ PISATargetInfo::getTargetBuiltins() const {
 void PISATargetInfo::getTargetDefines(const LangOptions &Opts,
                                       MacroBuilder &Builder) const {
   DefineStd(Builder, "PISA", Opts);
-  Builder.defineMacro("__PISA64__");
 }
 
 bool PISATargetInfo::isValidCPUName(StringRef Name) const {
